@@ -1,0 +1,388 @@
+GUÍA DE LECTURA Y DEFENSA - NOTICIAS RO
+
+Esta guía sigue el programa entregado. Conviene recorrer una noticia concreta por
+las funciones y comprobar su fila en SQLite, su decisión de filtrado y su resumen.
+Los nombres ingleses que aparecen aquí son los identificadores del código.
+
+1. QUÉ HACE EL PROGRAMA
+
+Una explicación breve del proyecto:
+
+"El robot consulta cuatro RSS, selecciona noticias por palabras de interés y
+exclusiones, guarda el historial en SQLite y prepara resúmenes a una hora elegida.
+Puede enviarlos a Telegram o a un buzón local. Después calcula estadísticas. La web
+permite experimentar con los filtros de forma independiente."
+
+La ruta principal es:
+
+main -> load_settings -> run
+  -> collect_news -> fetch_news -> score_article -> save_article
+  -> deliver_due -> candidates -> format_digest -> claim_delivery
+                 -> send_telegram o send_local -> finish_delivery
+  -> export_report -> statistics
+
+Las funciones se ejecutan en orden. No hay un proceso por noticia ni una tarea
+asíncrona por fuente. El bucle vuelve a comprobar cuándo corresponde recoger datos
+y cuándo corresponde enviar. Si una petición tarda, retrasa las tareas siguientes.
+
+2. VOCABULARIO DE PYTHON QUE APARECE EN EL CÓDIGO
+
+Un diccionario relaciona nombres con valores: article['title'] obtiene el título.
+Una lista mantiene varios elementos en orden: articles contiene noticias.
+Un conjunto evita repeticiones: set(source_ids) contiene fuentes distintas.
+None indica que no hay un resultado o que falta un dato opcional.
+True y False expresan decisiones, como accepted.
+
+for recorre elementos; while True repite el ciclo hasta ejecutar break.
+return termina una función y devuelve su resultado. continue pasa al siguiente
+elemento del bucle. raise comunica un error al código que llamó a la función.
+
+try contiene una operación que puede fallar. except trata un error concreto;
+else se ejecuta cuando no hubo error; finally se ejecuta también al terminar por
+error. El programa usa finally para cerrar la base de datos y liberar el bloqueo.
+
+with cierra recursos o termina una transacción al abandonar su bloque. En SQLite,
+with connection confirma los cambios al terminar correctamente y los revierte si
+se produce un error. No cierra la conexión: para eso se llama a connection.close().
+
+Una expresión como [article['article_id'] for article in articles] construye una
+lista recorriendo las noticias. **settings despliega los campos de un diccionario;
+*decision_values(decision) despliega una tupla en los parámetros de una operación.
+Las anotaciones str, list[str] o -> str describen tipos; no convierten los valores.
+
+Las pequeñas clases de filtros y HTTP adaptan bibliotecas ya existentes. No es
+necesario implementar sus motores: hay que explicar qué métodos se redefinen y
+qué condición comprueba cada uno.
+
+3. MAIN.PY: CONFIGURACIÓN Y BUCLE
+
+main()
+Lee las opciones de la consola con argparse. --config elige el JSON; --data-dir
+elige el historial; --credentials elige el archivo privado. --once ejecuta una
+sola iteración; --run-seconds limita aproximadamente la duración. Sin estas dos
+últimas opciones, el proceso continúa hasta que se detiene.
+
+ROOT es la carpeta del programa, calculada a partir de __file__. Path representa
+una ruta y permite formar rutas con /. UTC es la zona universal utilizada para
+guardar fechas. El bloque if __name__ == '__main__' inicia la consola solo cuando
+se ejecuta el archivo, no cuando las pruebas lo importan.
+
+load_settings(path)
+Lee el JSON, completa valores predeterminados y rechaza campos desconocidos,
+fuentes repetidas, horas incorrectas y números fuera de rango. Transforma los
+textos interests y excluded en las listas keywords y excluded_words. ZoneInfo
+valida el nombre de la zona horaria. La configuración se carga una vez al inicio.
+
+collect_news(connection, settings)
+Recorre las fuentes seleccionadas. fetch_news devuelve una lista de diccionarios.
+Para cada noticia calcula decision y la guarda. inserted es True solo cuando era
+nueva, de modo que new_count no aumenta al leer otra vez la misma noticia.
+results registra el resultado de cada fuente. El error de una permite continuar
+con las otras; no se presenta una fuente fallida como si estuviera vacía y correcta.
+
+run(settings, directory, credentials, once, run_seconds)
+Abre credenciales solo para Telegram. Adquiere el bloqueo, comprueba el destinatario
+asociado al historial y abre SQLite. Después ejecuta el bucle principal.
+
+Variables del bucle:
+  started          Valor inicial del reloj monotónico.
+  next_poll        Momento monotónico a partir del cual se consulta otra vez RSS.
+  elapsed          Segundos transcurridos desde started.
+  wait_seconds     Pausa antes de la siguiente iteración.
+  changed          Indica si hubo recogida o entrega y se deben exportar resultados.
+  evidence         Diccionario con configuración, fuentes, entregas y contadores.
+  polls            Número de ciclos de recogida de esta ejecución.
+  schedule_checks  Número de comprobaciones de envío de esta ejecución.
+
+time.monotonic() sirve para medir intervalos: un ajuste del reloj del equipo no
+debe adelantar la siguiente recogida. datetime.now(UTC) sirve para fechas reales.
+Los contadores de evidence describen la ejecución actual; el historial completo
+permanece en SQLite. El archivo evidence.json se vuelve a escribir al exportar.
+
+bind_transport(directory, settings, token, chat_id)
+Evita usar el mismo historial para el buzón local y para Telegram, o para dos
+destinatarios distintos. target es una huella del identificador del bot y del chat;
+no contiene el token completo. transport.json guarda esa asociación. La huella
+sirve para comparar destinos, no para cifrar credenciales.
+
+deliver_due(...)
+Primero comprueba si hubo un rechazo en los últimos 300 segundos. Después actualiza
+las noticias pendientes con los intereses actuales. local_time convierte la fecha
+UTC a la zona elegida. daily indica si hay una hora diaria; "off" activa el modo
+inmediato, no detiene los envíos.
+
+En modo diario, period tiene la forma daily:2026-12-07. Una fila ya enviada o de
+resultado desconocido para esa fecha impide preparar otra entrega diaria. Si no
+hay noticias no se reserva una entrega vacía: el bucle podrá comprobarlo más tarde.
+En modo inmediato, period se obtiene de los IDs de las noticias incluidas.
+
+articles contiene candidatas. message es el texto HTML preparado. digest_articles
+contiene solamente las que caben en ese texto; article_ids reúne sus claves de
+SQLite. delivery_id identifica el resumen, no una noticia ni un chat de Telegram.
+claim_delivery reserva el lote; si devuelve None, no se hace la petición de envío.
+
+receipt es la confirmación devuelta por el transporte. status toma uno de estos
+valores: sent al confirmar, failed al rechazar explícitamente o unknown si no se
+puede conocer el resultado. finish_delivery guarda el estado antes de continuar.
+El código también intenta registrar unknown si se interrumpe el envío con Ctrl+C.
+
+4. FEEDS.PY: LEER RSS REALES
+
+CATALOG relaciona cuatro identificadores con el nombre y la URL de cada medio.
+source_id es uno de esos identificadores; no es una clave secreta.
+MAX_BYTES limita la descarga a 2 MiB. MAX_ITEMS limita cada RSS a 40 entradas.
+
+LimitedRedirects.redirect_request(...)
+Cuenta los cambios de dirección y permite como máximo tres. Hereda la operación
+normal de HTTPRedirectHandler y añade el contador redirect_count.
+
+read_feed(url)
+Prepara la petición, lee hasta MAX_BYTES + 1 y rechaza un documento demasiado grande.
+El byte adicional permite detectar que se alcanzó el límite. También rechaza
+declaraciones XML de entidades y DTD. feedparser convierte RSS o Atom en entradas;
+version y bozo ayudan a detectar respuestas que no se pueden utilizar. El programa
+no interpreta HTML de una página de noticias como si fuera un RSS válido.
+
+prepare_article(entry, source)
+entry es una entrada de feedparser. Obtiene título, resumen y enlace; si no hay
+summary, intenta el campo content. plain_text elimina etiquetas. Los límites de
+texto evitan guardar campos desproporcionados. date_parts contiene la fecha ya
+separada en componentes; calendar.timegm y datetime la convierten a UTC.
+Si falta una fecha válida, published_at queda en None y se conserva received_at
+al guardar la noticia. guid es el identificador original del RSS cuando existe.
+
+fetch_news(source_id)
+Busca la fuente en el catálogo, llama a read_feed y transforma cada entrada con
+prepare_article. Si una entrada concreta está mal formada, continúa con las demás.
+
+5. FILTERS.PY: SELECCIÓN Y NOTICIAS REPETIDAS
+
+Estas funciones no usan la red ni la base de datos. Para la misma entrada producen
+el mismo resultado, lo que permite probarlas con ejemplos pequeños.
+
+_require_text(value, name) comprueba que un dato sea texto.
+_normalized(text) aplica normalización Unicode NFKC, casefold y espacios uniformes.
+casefold permite comparar mayúsculas y minúsculas; no elimina todas las tildes.
+
+_TextExtractor adapta HTMLParser. parts acumula fragmentos visibles. hidden_depth
+cuenta si se está dentro de script o style. handle_starttag y handle_endtag cambian
+ese contador o separan bloques; handle_startendtag trata etiquetas autocerradas;
+handle_data añade texto visible. plain_text alimenta el analizador, une parts y
+normaliza espacios. Las entidades HTML, como &amp;, se convierten en texto.
+
+_validated_keywords(values, name) comprueba tamaños, descarta vacíos y duplicados.
+seen guarda las versiones normalizadas ya encontradas; result conserva la primera
+forma escrita de cada término. MAX_KEYWORDS vale 20 y MAX_KEYWORD_LENGTH vale 60.
+parse_keywords(text) divide por comas y reconoce clear para vaciar una lista.
+
+_is_cjk(character) comprueba rangos de Unicode de escrituras sin separación regular
+entre palabras. _is_word_character define qué cuenta como parte de una palabra.
+_contains(text, keyword) busca el término y verifica los límites a izquierda y
+derecha cuando corresponda. Así, AI no coincide dentro de mail o training.
+re.escape trata los símbolos del término como texto literal, no como una expresión
+regular introducida por el usuario. start y end son los límites de la coincidencia.
+
+score_article(title, summary, keywords, excluded)
+Limpia el título y el resumen. blocked contiene las exclusiones encontradas; si
+hay alguna, accepted es False. Sin intereses, admite toda noticia no excluida con
+puntuación cero. Con intereses, accepted exige al menos una coincidencia.
+
+Por cada término: +3 si aparece en el título; si no, +1 si aparece en el resumen.
+El elif evita sumar 3 y 1 por el mismo término. matched contiene los términos que
+coincidieron. reasons explica la decisión. score sirve para ordenar las candidatas;
+no es una probabilidad ni una medida objetiva de la calidad del artículo.
+
+Ejemplo de cálculo, independiente de las noticias reales:
+  Intereses: ciencia, energía.
+  Título: "Ciencia para estudiar nuevos materiales".
+  Resumen: "El trabajo analiza el uso de energía".
+  Resultado: ciencia aporta 3 y energía aporta 1; total 4.
+  Si el resumen contiene una exclusión, se descarta aunque esos intereses aparezcan.
+
+canonical_url(url)
+Separa el enlace en scheme, netloc, path, query y fragment. Comprueba HTTP(S),
+normaliza el servidor y elimina parámetros conocidos de seguimiento, como utm_.
+kept conserva los demás parámetros: alguno podría identificar una noticia distinta.
+No se eliminan indiscriminadamente toda la consulta ni el fragmento.
+
+article_key(url, title, source, guid)
+Usa primero la URL normalizada. Sin URL válida, usa fuente y GUID; si tampoco hay
+GUID, usa fuente y título normalizado. identity es esa combinación; encoded la
+convierte a bytes; SHA-256 produce una huella estable que cabe en la columna key.
+La huella ayuda a detectar repeticiones; no cifra el texto ni se usa para autenticar.
+
+6. STORAGE.PY: TRES TABLAS Y TRANSACCIONES
+
+articles guarda una fila por noticia: article_id es su número interno y key su
+identidad estable. title, summary, url, source y published_at vienen del RSS.
+received_at es la primera recepción. accepted, score, matched y reasons proceden
+del filtro. source_ids y sources conservan todas las fuentes donde apareció.
+status, delivery_id y delivered_at relacionan la noticia con su entrega.
+
+deliveries guarda un resumen por period. id es su clave; article_ids contiene la
+lista incluida; started_at y finished_at son las fechas de intento y finalización.
+status indica el resultado; error guarda un motivo general; attempts cuenta intentos.
+
+delivery_failures conserva cada rechazo explícito con delivery_id y occurred_at.
+No se elimina una fila de rechazo cuando un intento posterior consigue enviar.
+
+PRIMARY KEY identifica una fila; UNIQUE impide repetir una identidad o un período;
+NOT NULL exige un dato; CHECK limita estados; REFERENCES declara la relación entre
+tablas. CREATE INDEX facilita búsquedas por recepción y por entrega. PRAGMA activa
+la comprobación de relaciones y registra la versión del esquema.
+
+Las listas se guardan como texto JSON porque SQLite no tiene una columna de tipo
+lista de Python. json.dumps las guarda y json.loads las recupera. Los parámetros
+SQL se pasan con ?: los textos de noticias no se pegan dentro de la instrucción.
+
+utc_text(moment) exige una fecha con zona y la escribe siempre en UTC con la misma
+precisión. Así se pueden ordenar y comparar sus textos de manera consistente.
+
+open_database(path) abre SQLite y usa sqlite3.Row para acceder a columnas por nombre.
+Comprueba el esquema y crea las tablas si faltan. Si encuentra estados sending de
+una ejecución interrumpida, los cambia a unknown. No supone que el mensaje falló.
+
+decision_values(decision) prepara accepted, score y las listas JSON para guardarlos;
+rechaza una puntuación no finita. save_article(...) busca la key. Si existe, añade
+fuentes sin duplicarlas y conserva la decisión original. Si no existe, inserta la
+noticia con estado pending o filtered y devuelve True.
+
+refresh_pending(...) vuelve a aplicar el filtro solo a pending. No cambia el pasado
+de las noticias filtradas, enviadas o ambiguas. Todas las actualizaciones de ese
+recálculo se confirman juntas; un error revierte el conjunto.
+
+candidates(...) busca pendientes recibidas en los últimos siete días de duración,
+hasta now. Ordena por score descendente, después por publicación o recepción y
+después por article_id. Comprueba que la noticia aparezca en alguna fuente activa.
+max_items limita el resultado. Este período de candidatas no es exactamente la
+ventana de siete fechas locales usada por el gráfico.
+
+get_delivery(connection, period) recupera un resumen o None.
+last_failure(connection) devuelve la fecha del último rechazo o None.
+
+claim_delivery(...) elimina IDs repetidos y usa BEGIN IMMEDIATE para reservar el
+lote en una transacción. placeholders tiene un ? por ID. Comprueba que todas las
+noticias sigan pendientes y que el período no esté completado o sea ambiguo.
+Después crea o actualiza la entrega y cambia todas sus noticias a sending.
+Si falta una candidata, no reserva una parte del lote. Un error revierte todo.
+
+finish_delivery(...) termina solo una entrega en curso. sent marca las noticias
+como enviadas. failed las devuelve a pending y añade una fila de rechazo. unknown
+las mantiene fuera de nuevas tandas automáticas. Repetir el mismo resultado final
+no vuelve a modificar el historial. No permite convertir unknown en sent sin una
+confirmación nueva y un procedimiento explícito.
+
+statistics(...) empieza en la medianoche local de la primera fecha del período y
+termina justo después de now. totals cuenta noticias únicas y su estado actual;
+by_day agrupa por recepción; by_source y by_keyword permiten solapamientos.
+delivery_failures cuenta rechazos ocurridos en esa ventana, aunque las noticias
+se hayan recibido antes. ZoneInfo contempla el horario de verano.
+
+7. DELIVERY.PY: PREPARAR Y ENTREGAR
+
+short_text(value, limit) limita un texto y escapa sus caracteres HTML.
+format_digest(articles, heading) añade noticias mientras el mensaje cabe en 3700
+unidades UTF-16. Un carácter fuera del plano básico puede ocupar dos unidades.
+La función devuelve tanto el texto como selected_articles. Esto evita marcar como
+enviadas noticias que quedaron fuera por longitud. Las URLs deben ser HTTP(S).
+
+validate_credentials(token, chat_id) comprueba el formato del token y que el destino
+sea un ID positivo de chat privado. read_credentials(path) lee .env, aplica la
+prioridad del entorno y llama a esa validación. Estas funciones no verifican que
+el token sea reconocido por Telegram: esa confirmación requiere una petición real.
+
+send_telegram(token, chat_id, message) construye un JSON y hace un POST a sendMessage.
+body son los bytes del JSON; request contiene método, cabeceras y cuerpo; payload
+es la respuesta interpretada. Solo acepta éxito con HTTP 200, ok verdadero y un
+message_id entero positivo. Devuelve un recibo sin incluir token ni chat_id.
+NoRedirects evita trasladar las credenciales a otra dirección por una redirección.
+
+DeliveryRejected representa un rechazo explícito que permite un nuevo intento.
+DeliveryUnknown indica que no se puede concluir si hubo entrega. Un corte de red
+después de aceptar el mensaje puede producir ese segundo caso. Las excepciones
+originales no se imprimen porque podrían contener la URL con el token.
+
+send_local(directory, message) escribe una página HTML con nombre de fecha y sufijo
+único. Primero termina un archivo temporal y después lo sustituye con os.replace.
+Devuelve el nombre y la fecha como recibo local. No llama a Telegram.
+
+8. RUNTIME.PY Y STATISTICS_REPORT.PY
+
+acquire_lock(path) abre un archivo y pide un bloqueo no bloqueante al sistema.
+En Windows utiliza msvcrt; en otros sistemas, fcntl. handle mantiene el archivo
+abierto. El sistema libera el bloqueo al cerrarlo o terminar el proceso. Así no
+se abren dos ejecutores sobre el mismo historial, incluso tras un cierre abrupto.
+
+write_json(path, data) termina un archivo temporal, vacía sus búferes y llama a
+os.replace. Si se interrumpe antes del reemplazo, no deja medio escrito el JSON
+anterior. El finally elimina un temporal que haya quedado. Esta operación no es
+la transacción SQL: protege un archivo de resultados o configuración de destino.
+
+export_report(connection, directory, timezone_name, evidence) obtiene statistics,
+actualiza evidence.json y genera statistics.png e index.html. Figure es el lienzo
+de Matplotlib; FigureCanvasAgg permite dibujar sin abrir una ventana. daily_chart
+contiene las curvas de recibidas y seleccionadas; source_chart contiene barras
+por fuente. labels traduce claves internas a textos visibles en español.
+
+La página se vuelve a exportar tras una recogida, una entrega y al terminar. No es
+un servidor interactivo ni controla el robot. Puede abrirse como archivo local.
+
+9. RELACIÓN CON LA WEB Y CON EL PROYECTO BASE
+
+La web guarda intereses y horario en localStorage del navegador. Su servidor lee
+RSS; el navegador calcula filtros y gráficos del lote. El botón de horario simula
+la preparación de un resumen, sin envío. Cambiar esa página no modifica el JSON
+ni el proceso Python. La explicación detallada está en web/GUIA_WEB.txt.
+
+La versión anterior partía de RSS-to-Telegram-Bot de Rongronggg9. Esta entrega
+conserva su procedencia y licencia AGPLv3+, adapta las reglas de personalización y
+usa un ejecutor propio de un solo usuario. No carga el sistema de comandos,
+Telethon o las tablas del programa original. feedparser, Matplotlib y SQLite son
+dependencias: se debe distinguir su función de los cambios implementados aquí.
+
+10. PREGUNTAS PARA ENSAYAR
+
+¿Dónde se decide si una noticia interesa?
+En score_article. Hay que mostrar una exclusión y calcular una puntuación a mano.
+
+¿Por qué no se añade otra fila al leer el mismo RSS?
+article_key produce una identidad estable y articles.key es UNIQUE. save_article
+encuentra la noticia y solo añade fuentes nuevas cuando corresponde.
+
+¿Por qué una noticia puede sumar 3 puntos y no 4 si el término aparece dos veces?
+El término suma una vez y el título tiene prioridad sobre el resumen.
+
+¿Qué ocurre al cerrar el programa antes del horario?
+Se conserva el historial, pero el ordenador no ejecuta el robot mientras está
+cerrado. Al iniciarlo de nuevo, comprueba la fecha y hora actuales.
+
+¿Qué ocurre si se corta la red al enviar?
+Sin una confirmación segura registra unknown. No reintenta automáticamente porque
+el mensaje podría haberse recibido; esa decisión puede dejar noticias sin entregar.
+
+¿Por qué no se usa un simple indicador enviado sí/no?
+No distinguiría entre una negativa explícita, un envío en curso y un resultado
+ambiguo. Cada caso requiere una decisión de reintento diferente.
+
+¿Por qué se enviaron menos de diez noticias?
+Puede haber menos candidatas o haberse alcanzado la longitud máxima del mensaje.
+Las que no se incluyeron siguen pendientes, sujetas al período de siete días.
+
+¿Por qué la suma por fuentes es mayor que el total?
+Una noticia puede proceder de varios RSS. El total cuenta identidades únicas;
+la distribución acredita cada fuente donde apareció.
+
+¿Cambiar intereses vuelve a evaluar todas las noticias anteriores?
+En Python solo las pendientes; en la web todo el lote visible. Los estados de
+entregas confirmadas o desconocidas no se cambian al modificar el filtro.
+
+¿Cómo se ha comprobado el funcionamiento?
+Las pruebas unitarias aíslan reglas y estados con entradas controladas; las pruebas
+con RSS y transporte reales comprueban la integración. Los registros de la entrega
+indican qué se ejecutó. No se confunde una respuesta simulada con un envío real.
+
+¿Cuáles son las limitaciones?
+Un solo destinatario, ejecución dependiente del equipo encendido, peticiones
+secuenciales, reglas léxicas que pueden perder noticias relevantes y sin acceso al
+contenido completo. El horario es periódico, con retrasos posibles por red. La web
+no administra el proceso Python ni garantiza ejecución en segundo plano.

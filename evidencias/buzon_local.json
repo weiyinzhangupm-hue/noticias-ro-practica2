@@ -1,0 +1,107 @@
+{
+  "started_at": "2026-12-07T11:47:05.125417+00:00",
+  "transport": "local",
+  "settings": {
+    "sources": [
+      "rtve-politica",
+      "elpais",
+      "xataka",
+      "bbc-mundo"
+    ],
+    "interests": "inteligencia artificial, IA, tecnolog\u00eda, ciencia",
+    "excluded": "patrocinado, publicidad",
+    "digest_time": "00:00",
+    "timezone": "Europe/Paris",
+    "poll_seconds": 300,
+    "check_seconds": 2,
+    "max_items": 10,
+    "transport": "local",
+    "keywords": [
+      "inteligencia artificial",
+      "IA",
+      "tecnolog\u00eda",
+      "ciencia"
+    ],
+    "excluded_words": [
+      "patrocinado",
+      "publicidad"
+    ]
+  },
+  "sources": [
+    {
+      "source": "rtve-politica",
+      "status": "ok",
+      "received": 20,
+      "new": 20
+    },
+    {
+      "source": "elpais",
+      "status": "ok",
+      "received": 40,
+      "new": 40
+    },
+    {
+      "source": "xataka",
+      "status": "ok",
+      "received": 30,
+      "new": 30
+    },
+    {
+      "source": "bbc-mundo",
+      "status": "ok",
+      "received": 34,
+      "new": 34
+    }
+  ],
+  "deliveries": [
+    {
+      "status": "sent",
+      "count": 8,
+      "period": "daily:2026-12-07",
+      "receipt": {
+        "transport": "local",
+        "file": "20261207T114713-051fd384.html",
+        "sent_at": "2026-12-07T11:47:13.428556+00:00"
+      }
+    }
+  ],
+  "polls": 1,
+  "schedule_checks": 1,
+  "exported_at": "2026-12-07T11:47:15.027664+00:00",
+  "analysis": {
+    "totals": {
+      "collected": 124,
+      "matched": 22,
+      "filtered": 102,
+      "pending": 14,
+      "sending": 0,
+      "sent": 8,
+      "unknown": 0
+    },
+    "by_day": [
+      {
+        "date": "2026-12-07",
+        "collected": 124,
+        "matched": 22,
+        "sent": 8
+      }
+    ],
+    "by_source": {
+      "BBC News Mundo": 34,
+      "EL PA\u00cdS": 40,
+      "RTVE Noticias": 20,
+      "Xataka": 30
+    },
+    "by_keyword": {
+      "IA": 15,
+      "ciencia": 3,
+      "inteligencia artificial": 5,
+      "tecnolog\u00eda": 9
+    },
+    "delivery_failures": 0,
+    "since": "2026-11-30T23:00:00.000000+00:00",
+    "until": "2026-12-07T11:47:15.027665+00:00",
+    "timezone": "Europe/Paris"
+  },
+  "finished": true
+}

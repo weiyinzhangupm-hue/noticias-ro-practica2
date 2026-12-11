@@ -1,0 +1,44 @@
+{
+  "fecha_utc": "2026-12-11T10:57:01.616351+00:00",
+  "pruebas_python": {
+    "total": 57,
+    "correctas": 57,
+    "fallos": 0
+  },
+  "pruebas_web": {
+    "total": 38,
+    "passed": 38,
+    "failed": 0
+  },
+  "sintaxis_correcta": [
+    "src/feeds.mjs",
+    "src/rules.mjs",
+    "src/server.mjs",
+    "public/app.js",
+    "worker/index.js",
+    "scripts/build.mjs",
+    "scripts/preview.mjs",
+    "scripts/validate-artifact.mjs",
+    "tests/feeds.test.mjs",
+    "tests/rules.test.mjs",
+    "tests/server.test.mjs"
+  ],
+  "compilacion_correcta": true,
+  "validacion_correcta": true,
+  "codigo_de_ejecucion_sin_cambios": true,
+  "memoria_sin_cambios": true,
+  "casos_por_grupo": {
+    "plain_text": 11,
+    "parse_keywords": 14,
+    "scores": 29,
+    "canonical_urls": 27,
+    "article_keys": 11,
+    "casefold_pairs": 1530
+  },
+  "archivos_modificados_sha256": {
+    "scripts/generate-parity.py": "e3af2d3ef4d9165ad10dfa0fd94e2cfd7f9e59746125748d67eddb0a04e68085",
+    "tests/rules.test.mjs": "81b790e9442b75fdb12e176e16977581a721aadb2c4b7c8ef012a3cf911cafe1",
+    "tests/fixtures/rules-parity.json": "00b4021b13402c950849f7ccf259614716b77ad5ccc3daf39c1fd3fb3e617440"
+  },
+  "observaciones": "Se sustituyeron ejemplos de texto de las pruebas, sin eliminar casos ni modificar las reglas de ejecucion. Los registros del 7 de diciembre documentan las comprobaciones historicas. La revision actual utiliza los casos actualizados; no realizo envios externos."
+}

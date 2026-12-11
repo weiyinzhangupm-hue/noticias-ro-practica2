@@ -1,0 +1,9 @@
+.env
+config/.env
+config/personal.json
+data/
+data-*/
+artifacts/
+.venv/
+__pycache__/
+*.pyc

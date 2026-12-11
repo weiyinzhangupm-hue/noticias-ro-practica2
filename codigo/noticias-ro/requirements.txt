@@ -1,0 +1,4 @@
+feedparser==6.0.12
+matplotlib==3.9.4
+python-dotenv==1.2.1
+tzdata==2026.6

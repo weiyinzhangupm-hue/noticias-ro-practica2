@@ -1,0 +1,38 @@
+NOTICIAS RO - PRÁCTICA 2
+WEIYIN ZHANG | Robótica, ETSISI-UPM | Curso 2026-2027
+
+CONTENIDO
+Memoria_Practica2_WEIYIN_ZHANG.pdf: memoria de cinco páginas, incluida la portada.
+codigo/noticias-ro/: programa Python de un lector, pruebas y configuración de ejemplo.
+codigo/noticias-ro/GUIA_DEFENSA.txt: recorrido por funciones, variables y decisiones.
+web/: demostración interactiva independiente y su código de despliegue.
+evidencias/: comprobaciones, estadísticas y resultados de pruebas de esta versión.
+MANIFEST.json: inventario SHA-256 de los archivos.
+
+INICIO EN WINDOWS (PYTHON 3.12)
+Abre un terminal dentro de codigo/noticias-ro/ y ejecuta:
+  py -3.12 -m venv .venv
+  .venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+  .venv\Scripts\python.exe -m unittest discover -s tests -v
+  .venv\Scripts\python.exe main.py --once
+
+El ejemplo utiliza RSS reales y un buzón local. La hora predeterminada es 20:00.
+Abre data/index.html para ver los resultados. Para probar una entrega inmediata,
+copia config/example.json y cambia digest_time a "00:00". Utiliza --config con esa
+copia y un --data-dir nuevo para la prueba. README.txt explica las opciones.
+
+Para Telegram hay que rellenar config/.env localmente y elegir transport="telegram".
+La entrega no contiene tokens ni datos personales de conexión. El programa debe
+permanecer en ejecución para comprobar el horario; el equipo no debe suspenderse.
+
+WEB PÚBLICA
+https://noticias-ro.ro-noticias-personalizadas.workers.dev
+La web permite filtrar noticias y simular el horario. No controla el proceso Python
+ni el destinatario de Telegram. Instrucciones: web/README.md y web/GUIA_WEB.txt.
+
+La versión simplificada usa un historial nuevo. No admite directamente la base de
+datos de la versión anterior. Los registros de las pruebas se conservan separados:
+la primera recogida de Telegram dio 124 noticias; al reiniciar llegaron 2 nuevas.
+El resumen ya confirmado no se volvió a enviar.
+
+El proyecto conserva la referencia a RSS-to-Telegram-Bot y su licencia AGPLv3+.

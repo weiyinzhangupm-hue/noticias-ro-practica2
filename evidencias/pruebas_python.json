@@ -1,0 +1,21 @@
+{
+  "fecha_utc": "2026-12-07T11:55:50.758995+00:00",
+  "ejecutadas": 57,
+  "errores": 0,
+  "fallos": 0,
+  "omitidas": 0,
+  "correcto": true,
+  "archivos_sha256": {
+    "delivery.py": "a5373b2bec9e482157647c49b970f272d1ac51d8fd1d71af313ba9124313bfa1",
+    "feeds.py": "1a4606c9b07bd06e628adc7de4aa321b411c1b74f7ff272f8f8c669754d6fe4f",
+    "filters.py": "4972fc5ca4aa4f587f14a16eab9575fd729c36d8a3bd6061be43f86b2d2dfb6a",
+    "main.py": "180401163d99f994af9577fd13406adad6bf4f9c303bea901f963fa732a46363",
+    "runtime.py": "725c640e11cb580c8d5e92a358c39109593b8ceace9af1972541e74214f83bee",
+    "statistics_report.py": "cff9a8200aa4af2b0c6074e1ada41b2ee498406027f92fdaa9770ff9af11ba80",
+    "storage.py": "e0906d35fb3e335e641a45793c6d984ff0cd2c1479dc7885b1d3934213b5a498",
+    "tests/test_flow.py": "c30465b8741219d6fd30e95e35a14d2a8675e68ba3d11f20901621f2ac4808f7",
+    "tests/test_io.py": "7bce3767d2ee0e2490e91492a3a7ac49695a0693b9cacce2608cc1e2ef2ed290",
+    "tests/test_storage.py": "226c20713566db8d4efee76371e94bed8052721a1aa10889837222f48f10f317",
+    "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

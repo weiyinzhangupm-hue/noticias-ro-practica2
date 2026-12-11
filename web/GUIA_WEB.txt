@@ -1,0 +1,107 @@
+NOTICIAS RO - GUÍA DEL CÓDIGO WEB
+
+1. QUÉ HACE ESTA PARTE
+
+La web permite elegir fuentes RSS reales, cambiar intereses y exclusiones,
+examinar las noticias seleccionadas o filtradas y consultar gráficos del lote.
+También permite probar una hora de resumen con un reloj simulado.
+
+El programa Python es independiente: guarda su historial en SQLite y envía
+resúmenes reales a Telegram. Cambiar la web no cambia la configuración Python.
+La web no recibe el token de Telegram y no mantiene tareas de envío.
+
+2. ORDEN DE LECTURA
+
+public/index.html: controles y zonas de la página. Cada id permite que JavaScript
+encuentre un elemento. public/app.css define el aspecto visual.
+
+public/app.js: conecta los controles con los datos. Leer primero initialize,
+readSettings, fetchSources, calculate y renderResult, en ese orden.
+
+src/server.mjs: responde a las peticiones del navegador. GET /api/info devuelve
+el catálogo y los valores iniciales. POST /api/feeds recibe sources y refresh;
+devuelve las noticias. No acepta intereses ni horas en esa petición.
+
+src/feeds.mjs: descarga y analiza RSS/Atom, limita el tamaño de las respuestas y
+conserva una caché. Si una fuente falla, informa de su estado sin ocultarlo.
+
+src/rules.mjs: limpia texto, compara palabras, agrupa enlaces repetidos, puntúa
+noticias y calcula estadísticas. evaluateSnapshot reúne esos resultados para
+un lote. La tabla Unicode inicial es un dato generado para igualar las reglas
+de mayúsculas y minúsculas de Python; no contiene una lógica de recomendación.
+
+worker/index.js: entrada del despliegue. scripts/build.mjs reúne página, estilos
+y código en un archivo para Cloudflare Workers. Esta parte sirve para publicar,
+no decide qué noticias se seleccionan.
+
+3. RECORRIDO DE UNA INTERACCIÓN
+
+Al abrir: initialize consulta el catálogo, recupera preferencias de localStorage
+y llama a fetchSources. El servidor obtiene RSS y devuelve un snapshot.
+
+Al cambiar un interés: queueEvaluation espera brevemente a que el usuario
+termine de escribir; calculate llama a evaluateSnapshot con las preferencias
+actuales y el snapshot existente. No vuelve a descargar noticias.
+
+Al cambiar una fuente: fetchSources pide un lote nuevo. Un número de secuencia
+identifica la petición vigente. Si una respuesta antigua llega más tarde,
+se descarta para que no sustituya a la selección actual.
+
+Al terminar el cálculo: renderResult actualiza los contadores, las tarjetas,
+el gráfico de selección, las barras de palabras y la vista previa del resumen.
+La pestaña visible permite consultar seleccionadas, filtradas o todas.
+
+4. VARIABLES Y FUNCIONES FRECUENTES
+
+fields: referencias a los controles de intereses, exclusiones y horas.
+state.info: catálogo y valores iniciales recibidos del servidor.
+state.snapshot: último lote RSS válido, antes de aplicar los filtros.
+state.result: resultado de aplicar las preferencias al lote.
+state.lastAttempt: estado de la última descarga, aunque haya fallado.
+state.fetching / state.evaluating: indican descarga o cálculo en curso.
+state.fetchSequence / state.evaluationSequence: identifican la operación actual.
+state.controller: permite cancelar una descarga que ya no se necesita.
+state.debounce: identificador de la espera corta al escribir.
+state.refreshAfter: momento a partir del cual se permite otra actualización.
+state.failureRetained: indica que se muestra un lote anterior tras un fallo.
+state.activeTab: seleccionadas, filtradas o todas.
+
+getElement(id): recupera un elemento del HTML por su id.
+createElement(tag, className, text): crea una etiqueta; escribe con textContent.
+readSettings(): lee el formulario y devuelve un objeto de preferencias.
+saveSettings(): guarda ese objeto en el navegador.
+selectedSources(): devuelve los identificadores de las fuentes marcadas.
+formatNumber(value): presenta un número con formato español.
+safeUrl(value): acepta únicamente enlaces HTTP o HTTPS.
+
+async y await permiten esperar una petición o un cálculo sin bloquear toda la
+página. try/catch recoge un error y muestra un mensaje. Un callback es la
+función que se ejecuta al ocurrir un evento, por ejemplo pulsar un botón.
+
+5. REGLAS QUE CONVIENE EXPLICAR
+
+Una exclusión tiene prioridad sobre los intereses. Cada interés distinto suma
+tres puntos si aparece en el título; si no está allí pero aparece en el resumen,
+suma uno. Repetir la palabra no aumenta sus puntos. Sin intereses se aceptan
+las noticias que no coinciden con exclusiones.
+
+La proporción de selección es seleccionadas / recibidas * 100. Las barras por
+palabra pueden solaparse porque una noticia puede coincidir con varios intereses.
+Los enlaces repetidos se agrupan después de quitar parámetros de seguimiento;
+no se agrupan noticias distintas sólo por tratar el mismo tema.
+
+El reloj de esta web es simulado. Avanzarlo prepara una vista previa para el lote
+actual, pero no envía mensajes. El programa Python usa la hora real y su propio
+historial persistente.
+
+6. COMPROBAR EL PROYECTO
+
+pnpm test: comprueba reglas, RSS, caché y rutas del servidor.
+pnpm build: genera el archivo desplegable y el archivo de código descargable.
+pnpm validate: verifica que el archivo generado exporta la entrada del Worker.
+pnpm dev: permite probar la interfaz localmente.
+
+Para revisar manualmente: elegir una fuente; escribir un término de un titular;
+comprobar que aparece entre las seleccionadas; añadirlo a las exclusiones;
+comprobar que pasa a filtradas y que cambian los contadores y las barras;
+modificar el reloj simulado y revisar la vista previa del resumen.

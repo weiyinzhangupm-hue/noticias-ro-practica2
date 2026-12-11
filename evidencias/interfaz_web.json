@@ -1,0 +1,39 @@
+{
+  "url": "https://noticias-ro.ro-noticias-personalizadas.workers.dev",
+  "fecha": "2026-12-07",
+  "metodo": "Interacci\u00f3n con controles del navegador y lectura de resultados visibles",
+  "resultados": [
+    {
+      "fuentes": [
+        "xataka"
+      ],
+      "intereses": "ciencia",
+      "exclusiones": "",
+      "recibidos": 30,
+      "seleccionados": 2,
+      "filtrados": 28,
+      "porcentaje": 6.7
+    },
+    {
+      "fuentes": [
+        "xataka"
+      ],
+      "intereses": "ciencia",
+      "exclusiones": "Galicia",
+      "recibidos": 30,
+      "seleccionados": 1,
+      "filtrados": 29,
+      "porcentaje": 3.3
+    }
+  ],
+  "grafico_actualizado": true,
+  "horario": {
+    "resumen": "18:30",
+    "reloj_antes": "18:29",
+    "espera_minutos": 1,
+    "reloj_despues": "18:30",
+    "incluidos": 1,
+    "envio_real": false
+  },
+  "inspeccion_visual": "sin solapamientos ni controles cortados"
+}

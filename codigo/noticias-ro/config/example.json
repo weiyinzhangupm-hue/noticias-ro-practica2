@@ -1,0 +1,11 @@
+{
+  "sources": ["rtve-politica", "elpais", "xataka", "bbc-mundo"],
+  "interests": "inteligencia artificial, IA, tecnología, ciencia",
+  "excluded": "patrocinado, publicidad",
+  "digest_time": "20:00",
+  "timezone": "Europe/Paris",
+  "poll_seconds": 300,
+  "check_seconds": 10,
+  "max_items": 10,
+  "transport": "local"
+}

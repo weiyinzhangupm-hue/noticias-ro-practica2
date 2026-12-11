@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Lector de noticias RSS con filtros por palabras clave, estadísticas y una prueba del resumen diario. Proyecto de RO · Práctica 2.">
+  <title>Noticias RO · Lector RSS</title>
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#results">Saltar a los resultados</a>
+  <div class="page-shell">
+    <header class="page-header">
+      <div class="brand-row">
+        <div class="brand">Noticias RO <span>Práctica 2</span></div>
+        <span class="demo-label">Demo interactiva · RSS reales</span>
+      </div>
+      <div class="intro-row"><div><h1>Noticias personalizadas</h1><p class="intro-copy">Selecciona fuentes y filtra las noticias por palabras clave.</p></div><a class="quiet-link" href="#schedule-panel">Simulación del envío</a></div>
+    </header>
+
+    <div class="app-layout">
+      <aside class="settings-column" aria-labelledby="settings-heading">
+        <form id="settings-form" class="panel settings-panel">
+          <div class="section-heading"><div><h2 id="settings-heading">Filtros</h2></div></div>
+          <fieldset id="settings-fields" disabled>
+            <legend class="sr-only">Fuentes, intereses y horario del resumen</legend>
+            <fieldset class="sources-fieldset"><legend>Fuentes RSS</legend><div id="source-choices" class="source-choices"></div><p id="sources-help" class="field-help">Selecciona al menos una fuente.</p></fieldset>
+            <button id="refresh-button" class="button secondary full-width" type="button" disabled>Actualizar noticias</button>
+            <p class="field-help refresh-help">Hasta 40 artículos por fuente. Caché de 5 min; entre actualizaciones manuales, 30 s.</p>
+            <div class="settings-divider"></div>
+            <div id="preset-buttons" class="preset-buttons" aria-label="Perfiles de intereses"></div>
+            <div class="field"><label for="keywords">Me interesa</label><textarea id="keywords" name="keywords" rows="3" maxlength="2048" placeholder="inteligencia artificial, tecnología, ciencia" aria-describedby="keywords-help"></textarea><p id="keywords-help" class="field-help">Separa los términos con comas. Basta una coincidencia. Déjalo vacío para incluir todos los temas.</p></div>
+            <div class="field"><label for="excluded">Prefiero excluir</label><textarea id="excluded" name="excluded" rows="2" maxlength="2048" placeholder="patrocinado, publicidad" aria-describedby="excluded-help"></textarea><p id="excluded-help" class="field-help">Las exclusiones tienen prioridad, incluso si una noticia coincide con tus intereses.</p></div>
+            <div class="settings-divider"></div>
+            <div class="schedule-fields"><div class="field"><label for="digest-time">Hora del resumen</label><input id="digest-time" name="digest_time" type="time" required></div><div class="field"><label for="timezone">Zona horaria</label><select id="timezone" name="timezone"><option value="Europe/Paris">París · Europe/Paris</option><option value="Europe/Madrid">Madrid · Europe/Madrid</option><option value="UTC">Tiempo universal · UTC</option></select></div></div>
+            <p class="field-help schedule-help">El horario cambia la simulación del envío, no la selección por intereses.</p>
+            <button id="apply-button" class="button primary full-width" type="submit">Aplicar preferencias</button>
+            <p class="auto-note">Los cambios también se aplican automáticamente.</p>
+          </fieldset>
+        </form>
+        <div class="demo-note"><p>Las preferencias se guardan en este navegador. El servidor sólo recibe las fuentes que seleccionas.</p></div>
+        <details class="rules-note"><summary>Criterios de selección</summary><p>Un interés en el título suma 3 puntos; en el resumen RSS, 1. Cada término cuenta una sola vez, con la puntuación más alta. Una exclusión descarta la noticia.</p><p>Cambiar intereses o el horario recalcula el mismo lote. Cambiar fuentes o pulsar «Actualizar noticias» obtiene otro lote. No se conserva un historial acumulado de noticias.</p><p>Se agrupan enlaces iguales tras quitar parámetros de seguimiento. Los títulos y las descripciones se toman del RSS original, sin traducción ni reescritura.</p></details>
+      </aside>
+
+      <main id="results" class="results-column" tabindex="-1" aria-busy="true">
+        <div id="request-status" class="request-status is-loading" role="status" aria-live="polite" aria-atomic="true"><span id="status-icon" class="status-icon" aria-hidden="true"></span><span id="status-text">Preparando las fuentes de noticias…</span><button id="retry-button" class="status-retry" type="button" hidden>Reintentar</button></div>
+        <details id="sources-overview" class="panel sources-overview"><summary><span>Estado de las fuentes</span><span id="last-updated">Sin consultar todavía</span></summary><div id="source-status-list" class="source-status-list"><p class="field-help">Aquí verás el estado y la antigüedad de cada fuente.</p></div><p class="source-overview-note">«En caché» reutiliza una consulta reciente. «Datos anteriores» indica que la actualización falló y se conserva contenido antiguo.</p></details>
+
+        <div id="results-content" class="results-content" data-state="initial">
+          <p id="stale-notice" class="stale-notice" hidden>Se muestran los últimos resultados disponibles mientras se actualizan las fuentes.</p>
+          <div class="results-title-row"><div><h2>Resultados</h2></div><p id="dataset-caption" class="dataset-caption">Esperando el primer lote</p></div>
+          <section class="metrics" aria-label="Estadísticas del lote actual"><article class="metric"><p>Artículos únicos</p><strong id="metric-total">—</strong><span id="metric-dedup">Los enlaces repetidos cuentan una vez</span></article><article class="metric metric-highlight"><p>Seleccionados</p><strong id="metric-matched">—</strong><span>Coinciden con tus preferencias</span></article><article class="metric"><p>Filtrados</p><strong id="metric-filtered">—</strong><span>Sin coincidencia o excluidos</span></article><article class="metric"><p>Selección</p><strong id="metric-rate">—</strong><span>Seleccionados / artículos únicos</span></article></section>
+          <section class="panel charts-panel" aria-labelledby="charts-heading"><h2 id="charts-heading" class="sr-only">Gráficos de selección e intereses</h2><div class="selection-chart"><div class="small-heading"><h3>Proporción seleccionada</h3><span id="selection-total">— artículos</span></div><div id="selection-bar" class="selection-bar" role="img" aria-label="Esperando los datos del gráfico"><span id="selected-segment" class="selected-segment"></span><span id="filtered-segment" class="filtered-segment"></span></div><div class="chart-legend"><span><i class="legend-dot selected" aria-hidden="true"></i>Selección <b id="legend-selected">—</b></span><span><i class="legend-dot filtered" aria-hidden="true"></i>Filtradas <b id="legend-filtered">—</b></span></div><p class="chart-note">La proporción de selección no mide por sí sola la relevancia.</p></div><div class="keyword-chart"><div class="small-heading"><h3>Coincidencias por palabra</h3><span>Artículos</span></div><div id="keyword-bars" class="keyword-bars"><p class="chart-empty">Las coincidencias aparecerán al recibir las noticias.</p></div><p class="chart-note">Una noticia puede coincidir con varios intereses.</p></div></section>
+
+          <div class="result-grid">
+            <section class="articles-section" aria-labelledby="articles-heading"><div class="section-heading compact"><div><h2 id="articles-heading">Noticias</h2><p>Consulta las noticias y el motivo de su selección.</p></div></div><div id="article-tabs" class="article-tabs" role="tablist" aria-label="Categorías de noticias"><button id="tab-accepted" type="button" role="tab" aria-selected="true" aria-controls="article-list" data-tab="accepted">Selección <span id="tab-count-accepted">—</span></button><button id="tab-filtered" type="button" role="tab" aria-selected="false" aria-controls="article-list" tabindex="-1" data-tab="filtered">Filtradas <span id="tab-count-filtered">—</span></button><button id="tab-all" type="button" role="tab" aria-selected="false" aria-controls="article-list" tabindex="-1" data-tab="all">Todas <span id="tab-count-all">—</span></button></div><div id="article-list" class="article-list" role="tabpanel" aria-labelledby="tab-accepted" tabindex="0"><div class="empty-state"><h3>Cargando noticias</h3><p>Se consultarán las fuentes seleccionadas. Después podrás cambiar los filtros sin volver a descargarlas.</p></div></div></section>
+            <aside class="delivery-stack" aria-label="Simulación del horario y vista previa">
+              <section id="schedule-panel" class="panel schedule-panel" aria-labelledby="schedule-heading"><div class="section-heading compact"><div><h2 id="schedule-heading">Simulación del envío</h2><p>Comprueba cuándo se prepararía el resumen.</p></div></div><div class="clock-pair"><div><span>Hora del resumen</span><strong id="schedule-digest">—</strong></div><div class="clock-field"><label for="clock-time">Reloj simulado</label><input id="clock-time" name="clock_time" type="time" form="settings-form" required disabled></div></div><p id="schedule-zone" class="schedule-zone">Se usa la zona horaria elegida</p><div id="schedule-state" class="schedule-state" data-kind="preview"><span id="schedule-state-label">Esperando los datos</span><p id="schedule-state-description">Sólo simulación: no hay envíos ni tareas en segundo plano.</p></div><button id="simulate-button" class="button primary full-width" type="button" disabled>Simular comprobación</button><button id="advance-button" class="button secondary full-width" type="button" disabled>Ir a la hora del resumen</button><p class="auto-note">Al avanzar se ejecuta una comprobación simulada.</p><dl class="delivery-counts"><div><dt>Pendientes en la prueba</dt><dd id="pending-count">—</dd></div><div><dt>Incluidos en el resumen</dt><dd id="sent-count">—</dd></div></dl><p class="transport-note">El envío real a Telegram se realiza desde el programa Python. Esta página sólo simula el horario y no cambia su configuración.</p></section>
+              <section class="panel preview-panel" aria-labelledby="preview-heading"><div class="preview-heading"><div><h2 id="preview-heading">Resumen diario</h2></div><span class="preview-badge">Sin envío</span></div><div id="digest-preview" class="digest-preview"><p>Aquí aparecerán las noticias seleccionadas.</p></div><p class="preview-footer">Hasta 10 noticias por resumen, sujeto a su longitud. Los enlaces llevan al medio original.</p></section>
+            </aside>
+          </div>
+        </div>
+      </main>
+    </div>
+    <footer class="page-footer"><span>RO Práctica 2 · Noticias personalizadas<br>RSS real · Filtros en tu navegador · Horarios simulados</span><span><a href="/codigo.tar.gz" download>Código fuente (AGPLv3+)</a><br>Basado en <a href="https://github.com/Rongronggg9/RSS-to-Telegram-Bot" target="_blank" rel="noopener noreferrer">RSS-to-Telegram-Bot de Rongronggg9</a>.</span></footer>
+  </div>
+  <noscript><div class="noscript-note">Activa JavaScript para consultar las fuentes y aplicar los filtros. Esta página no envía mensajes ni ejecuta tareas en segundo plano.</div></noscript>
+</body>
+</html>

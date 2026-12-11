@@ -1,0 +1,28 @@
+{
+  "fecha_utc": "2026-12-07T11:46:50.038806+00:00",
+  "resultado": "correcto",
+  "comprobaciones": {
+    "plain_text": 11,
+    "parse_keywords": 14,
+    "scores": 29,
+    "canonical_urls": 27,
+    "article_keys": 11,
+    "casefold_pairs": 1530,
+    "score_regression_seed_7122026": 1000,
+    "url_and_identity_regression": 12
+  },
+  "total_comprobaciones": 2634,
+  "metodos": [
+    "Comparacion de textos, palabras clave, decisiones, URL e identificadores con los casos de referencia de la web.",
+    "Comprobacion de los 1530 pares de conversion Unicode incluidos en la referencia.",
+    "Comparacion de 1000 decisiones entre las reglas anteriores y las actuales con semilla fija 7122026.",
+    "Comparacion adicional de 12 resultados de URL e identificadores, incluidos errores de validacion."
+  ],
+  "sha256": {
+    "filters.py": "4972fc5ca4aa4f587f14a16eab9575fd729c36d8a3bd6061be43f86b2d2dfb6a",
+    "reglas_anteriores.py": "b89f66c43331baec41341ff127e4b087b86fc95cb3e493d2a1d73891d24b8647",
+    "referencia_web_rules-parity.json": "7759b1911b665c54cba4c0e54ac95d3c29e55c375d9253a8c6befe94b10f88ab"
+  },
+  "version_unicode_referencia": "15.0.0",
+  "observaciones": "Pruebas locales. No se realizaron peticiones de red ni envios de mensajes."
+}

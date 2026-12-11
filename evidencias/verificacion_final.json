@@ -1,0 +1,21 @@
+{
+  "python_tests": 57,
+  "web_tests": 38,
+  "rule_checks": 2634,
+  "python_dependencies": 14,
+  "clean_environment_installation": true,
+  "pip_check": true,
+  "telegram_confirmed": true,
+  "user_receipt_confirmed": true,
+  "scheduled_local": "2026-12-07T12:49:00+01:00",
+  "sent_local": "2026-12-07T12:49:01.786082+01:00",
+  "delay_seconds": 1.786082,
+  "telegram_restart_no_duplicate": true,
+  "local_restart_no_duplicate": true,
+  "core_lines": 1076,
+  "core_async_functions": 0,
+  "tables": 3,
+  "public_url": "https://noticias-ro.ro-noticias-personalizadas.workers.dev",
+  "web_browser_verified": true,
+  "runtime_processes_stopped": true
+}

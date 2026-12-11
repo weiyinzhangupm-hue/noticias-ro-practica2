@@ -1,0 +1,12 @@
+{
+  "name": "noticias-ro",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2026-12-04",
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  "no_bundle": true,
+  "build": {
+    "command": "node scripts/build.mjs"
+  }
+}

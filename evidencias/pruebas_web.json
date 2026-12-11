@@ -1,0 +1,35 @@
+{
+  "checked_at": "2026-12-11T10:57:01.616351+00:00",
+  "checks": {
+    "node_syntax": true,
+    "tests": {
+      "total": 38,
+      "passed": 38,
+      "failed": 0
+    },
+    "build": true,
+    "validate": true
+  },
+  "source_sha256": {
+    "public/app.css": "2d616f48727944ea9fcb84562399ae653608824f9f62aad4869fbe25f5734c7c",
+    "public/app.js": "fdd0bab1a26398e05046707fcccf9d1f8e04b026633c22807bbe211fca6b76e8",
+    "public/index.html": "17957c35b3d28e6ef7e3e47f8d17a2b6832b9a063482322074d2a8872aab3272",
+    "src/feeds.mjs": "22d334c512fdb126cd751addb58ad812e37e8f79646c91e9ffdc9c2013844800",
+    "src/rules.mjs": "fa34985b131914268d2463dad004c9531f4c513f96cabdfdb3d8c71dda24931b",
+    "src/server.mjs": "277956cbc286c1425bc3f01c06a07c20c516327dbaa04bbfc5f8f3ed9db3ea05",
+    "scripts/build.mjs": "a4a89367d5b8c6ca226c7cd251c475b3ae7a5b29dfa1e5bf915c5606347e0bb2",
+    "scripts/generate-parity.py": "e3af2d3ef4d9165ad10dfa0fd94e2cfd7f9e59746125748d67eddb0a04e68085",
+    "scripts/preview.mjs": "4a276101fd90c702f73501813a59f0186c2069a0f682170432e6962fd8b41cdb",
+    "scripts/validate-artifact.mjs": "40058f36e46f8e900f4f8382fb739e3381714b8e14e358ea1a21452d3ca6aaea",
+    "reference/python_rules.py": "61bd4ab8f0481580fc1efd8a50321c984e0a09ef1581513ab0e69b8a11be7d83",
+    "tests/feeds.test.mjs": "66c0b294b4587198841166236af521373f0f9acdfcb6c72edfe9f3634d222946",
+    "tests/fixtures/rules-parity.json": "00b4021b13402c950849f7ccf259614716b77ad5ccc3daf39c1fd3fb3e617440",
+    "tests/rules.test.mjs": "81b790e9442b75fdb12e176e16977581a721aadb2c4b7c8ef012a3cf911cafe1",
+    "tests/server.test.mjs": "a6c0aa8512fbf53f0ad4129829b05200d29bb2340a2942a7a18a2db0be6d6bd5",
+    "README.md": "13e5bf82a780f97a7d2bfc9287888feeddbec08562fb534f2557b2d0d3b2c697",
+    "GUIA_WEB.txt": "0093c5e0d21a891ef595916f66920015b4b708ec355ac093541c5bc9d97d021a",
+    "package.json": "45f9f8629a84e76be5ec207137c54e3d0a657d7dce3d1050384fbec4ff1b25c1",
+    "pnpm-lock.yaml": "d5d6e61a23806113e1e5256f466c032ad71f6cb271da927f83b5a3922f4a69b2",
+    "wrangler.jsonc": "b7600a3c1f0dcc8059c5d569da560acd0483f2bd2d00728790fc2fdb4c5ba27b"
+  }
+}

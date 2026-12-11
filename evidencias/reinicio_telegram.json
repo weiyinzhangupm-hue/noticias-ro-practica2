@@ -1,0 +1,96 @@
+{
+  "started_at": "2026-12-07T11:51:12.883001+00:00",
+  "transport": "telegram",
+  "settings": {
+    "sources": [
+      "rtve-politica",
+      "elpais",
+      "xataka",
+      "bbc-mundo"
+    ],
+    "interests": "inteligencia artificial, IA, tecnolog\u00eda, ciencia",
+    "excluded": "patrocinado, publicidad",
+    "digest_time": "12:49",
+    "timezone": "Europe/Paris",
+    "poll_seconds": 300,
+    "check_seconds": 2,
+    "max_items": 10,
+    "transport": "telegram",
+    "keywords": [
+      "inteligencia artificial",
+      "IA",
+      "tecnolog\u00eda",
+      "ciencia"
+    ],
+    "excluded_words": [
+      "patrocinado",
+      "publicidad"
+    ]
+  },
+  "sources": [
+    {
+      "source": "rtve-politica",
+      "status": "ok",
+      "received": 20,
+      "new": 0
+    },
+    {
+      "source": "elpais",
+      "status": "ok",
+      "received": 40,
+      "new": 1
+    },
+    {
+      "source": "xataka",
+      "status": "ok",
+      "received": 30,
+      "new": 1
+    },
+    {
+      "source": "bbc-mundo",
+      "status": "ok",
+      "received": 34,
+      "new": 0
+    }
+  ],
+  "deliveries": [],
+  "polls": 1,
+  "schedule_checks": 1,
+  "exported_at": "2026-12-07T11:51:17.573044+00:00",
+  "analysis": {
+    "totals": {
+      "collected": 126,
+      "matched": 23,
+      "filtered": 103,
+      "pending": 15,
+      "sending": 0,
+      "sent": 8,
+      "unknown": 0
+    },
+    "by_day": [
+      {
+        "date": "2026-12-07",
+        "collected": 126,
+        "matched": 23,
+        "sent": 8
+      }
+    ],
+    "by_source": {
+      "BBC News Mundo": 34,
+      "EL PA\u00cdS": 41,
+      "RTVE Noticias": 20,
+      "Xataka": 31
+    },
+    "by_keyword": {
+      "IA": 16,
+      "ciencia": 3,
+      "inteligencia artificial": 5,
+      "tecnolog\u00eda": 9
+    },
+    "delivery_failures": 0,
+    "since": "2026-11-30T23:00:00.000000+00:00",
+    "until": "2026-12-07T11:51:17.573045+00:00",
+    "timezone": "Europe/Paris"
+  },
+  "finished": true
+}

@@ -1,0 +1,35 @@
+# Credenciales y configuraciones locales
+.env
+.env.*
+!.env.example
+!**/.env.example
+**/config/*.json
+!**/config/example.json
+*.pem
+*.key
+
+# Entornos y archivos generados
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+node_modules/
+dist/
+.wrangler/
+.dev.vars*
+coverage/
+*.log
+
+# Historiales privados del robot
+data/
+data-*/
+*.sqlite*
+*.db
+runner.lock
+transport.json
+
+# Archivos del editor y del sistema
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
